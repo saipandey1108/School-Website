@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Horizon International Academy | Modern School Website</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10v6M2 10l10-5 10 5-10 5z'/><path d='M6 12v5c3 3 9 3 12 0v-5'/></svg>" />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              slate: '#1e293b',
+              amber: '#f59e0b',
+              gold: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel CDN for direct in-browser rendering -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    
+    @media print {
+      body { background: white !important; color: black !important; }
+      header, footer, #home, #about, #leadership, #faculty, #gallery, .print-hidden {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- Lucide Icons as lightweight inline SVG components ---
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const icons = {
+        GraduationCap: <path d="M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5" />,
+        Sparkles: <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />,
+        Calendar: <><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></>,
+        Phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>,
+        Mail: <><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></>,
+        ChevronRight: <path d="m9 18 6-6-6-6" />,
+        ChevronLeft: <path d="m15 18-6-6 6-6" />,
+        Menu: <><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>,
+        X: <><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></>,
+        ArrowRight: <><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+        CheckCircle2: <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>,
+        Award: <><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></>,
+        Users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+        Globe: <><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>,
+        BookOpen: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
+        ShieldCheck: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></>,
+        Heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+        Quote: <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>,
+        Camera: <><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></>,
+        Eye: <><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+        Search: <><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>,
+        Tag: <><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5"/></>,
+        Clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+        MapPin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
+        User: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+        FileText: <><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></>,
+        AlertCircle: <><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></>,
+        RotateCcw: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></>,
+        Send: <><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></>,
+        Printer: <><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></>,
+        ArrowUp: <><line x1="12" x2="12" y1="19" y2="5"/><polyline points="5 12 12 5 19 12"/></>,
+        Check: <polyline points="20 6 9 17 4 12" />
+      };
+
+      return (
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className={className}
+        >
+          {icons[name] || <circle cx="12" cy="12" r="10" />}
+        </svg>
+      );
+    };
+
+    // --- Static School Dataset ---
+    const schoolInfo = {
+      name: "Aura Horizon International Academy",
+      shortName: "Aura Horizon",
+      tagline: "Empowering Minds, Inspiring Innovation, Shaping Tomorrow's Leaders",
+      established: "1998",
+      affiliation: "Affiliated with CBSE & International Baccalaureate (IB) World Candidate",
+      address: "42 Knowledge Parkway, Academic Enclave, Metro City - 400001",
+      phone: "+91 (22) 4567-8900",
+      email: "admissions@aurahorizon.edu",
+      officeHours: "Monday – Saturday: 8:00 AM – 4:30 PM",
+      stats: [
+        { label: "Enrolled Students", value: "2,500+", icon: "Users" },
+        { label: "Expert Educators", value: "135+", icon: "Award" },
+        { label: "Campus Area", value: "25 Acres", icon: "Globe" },
+        { label: "Board Pass Rate", value: "99.8%", icon: "GraduationCap" },
+        { label: "Global Placements", value: "94%", icon: "Globe" },
+        { label: "Clubs & Sports", value: "45+", icon: "Award" }
+      ],
+      coreValues: [
+        { title: "Academic Rigor", desc: "Comprehensive STEM, Humanities, and AI-integrated curriculum cultivating deep critical reasoning.", icon: "BookOpen" },
+        { title: "Ethical Leadership", desc: "Nurturing empathy, social responsibility, and integrity through active community stewardship.", icon: "ShieldCheck" },
+        { title: "Innovation & Discovery", desc: "State-of-the-art robotics labs, astronomy domes, and maker-spaces for experiential learning.", icon: "Sparkles" },
+        { title: "Holistic Wellness", desc: "Olympic-standard sports facilities, mental health mentorship, and vibrant fine arts programs.", icon: "Heart" }
+      ]
+    };
+
+    const leadershipData = [
+      {
+        id: "principal",
+        name: "Dr. Eleanor Vance",
+        role: "Principal & Head of Institution",
+        qualifications: "Ph.D. in Education (Oxford), M.Sc. Applied Mathematics",
+        experience: "24+ Years in International K-12 Leadership",
+        image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+        quote: "Our mission is not merely to teach subjects, but to ignite curiosity and foster ethical minds ready to solve the world's most complex challenges.",
+        bio: "Dr. Vance has served as an educational visionary across leading European and Asian institutions. She champions inquiry-based pedagogy, emotional intelligence, and interdisciplinary student research.",
+        email: "principal@aurahorizon.edu"
+      },
+      {
+        id: "manager",
+        name: "Marcus Thorne",
+        role: "Managing Director & Trustee",
+        qualifications: "M.B.A. (Wharton), B.Tech Civil Engineering",
+        experience: "18+ Years in Institutional Governance & Campus Design",
+        image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80",
+        quote: "We build sustainable, technologically advanced ecosystems where every student discovers their unique passion and thrives with safety and dignity.",
+        bio: "Marcus oversees campus infrastructure, sustainability initiatives, and strategic partnerships with premier universities worldwide, ensuring Aura Horizon remains at the cutting edge.",
+        email: "director@aurahorizon.edu"
+      },
+      {
+        id: "head-teacher",
+        name: "Sarah Jenkins",
+        role: "Head of Academics & Student Wellbeing",
+        qualifications: "M.Ed. Curriculum Design (Columbia), B.A. English Honors",
+        experience: "16+ Years in Pedagogical Excellence",
+        image: "https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=800&q=80",
+        quote: "Every child possesses a distinct spark. Our personalized mentorship programs ensure each student blossoms intellectually and emotionally.",
+        bio: "Sarah leads our 135+ faculty members, pioneering project-based learning modules, continuous educator upskilling, and inclusive student support frameworks.",
+        email: "academics@aurahorizon.edu"
+      }
+    ];
+
+    const teachersData = [
+      { id: 1, name: "Dr. Arvind Subramanian", subject: "Physics & Astrophysics", department: "STEM", qualification: "Ph.D. in Astrophysics (IISc)", experience: "12 Years", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80", tags: ["Telescope Club", "AP Physics", "Olympiad"] },
+      { id: 2, name: "Claire Montgomery", subject: "English Literature & Debate", department: "Humanities", qualification: "M.A. English (King's College London)", experience: "9 Years", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80", tags: ["Model UN", "Creative Writing", "Debate"] },
+      { id: 3, name: "Rajesh Kulkarni", subject: "Computer Science & AI", department: "STEM", qualification: "M.Tech CSE, Google Educator", experience: "11 Years", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80", tags: ["Robotics", "Python ML", "Hackathon"] },
+      { id: 4, name: "Elena Rostova", subject: "Pure Mathematics & Calculus", department: "STEM", qualification: "M.Sc. Mathematics (St. Petersburg)", experience: "14 Years", image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&q=80", tags: ["Math Olympiad", "Calculus BC"] },
+      { id: 5, name: "David Adeleke", subject: "Chemistry & Bio-Technology", department: "STEM", qualification: "M.Sc. Chemistry (Manchester)", experience: "8 Years", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80", tags: ["Green Chemistry", "Science Fair"] },
+      { id: 6, name: "Meera Nair", subject: "Fine Arts, Pottery & Design", department: "Arts & Culture", qualification: "Master of Fine Arts (JJ School)", experience: "10 Years", image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=80", tags: ["Art Gala", "Graphic Arts", "Sculpture"] },
+      { id: 7, name: "Captain Vikram Rathore", subject: "Physical Education & Athletics", department: "Sports", qualification: "B.P.Ed, National Athlete", experience: "15 Years", image: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80", tags: ["Track & Field", "Football Coach"] },
+      { id: 8, name: "Sophie Dubois", subject: "French & Global Perspectives", department: "Humanities", qualification: "M.A. Linguistics (Sorbonne)", experience: "7 Years", image: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=600&q=80", tags: ["DELF Prep", "Exchange Lead"] }
+    ];
+
+    const galleryCategories = ["All", "Smart Classrooms", "Labs & STEM", "Library", "Sports Ground", "Creative Arts"];
+
+    const galleryData = [
+      { id: 1, title: "Interactive Smart Classroom", category: "Smart Classrooms", description: "4K touch-enabled collaborative learning hubs with ergonomic acoustic design.", image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=80" },
+      { id: 2, title: "Advanced Robotics & AI Center", category: "Labs & STEM", description: "High-spec 3D printers, IoT kits, and autonomous robotic testing arenas.", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80" },
+      { id: 3, title: "The Grand Atrium Library", category: "Library", description: "Over 35,000 physical volumes, digital JSTOR access, and silent study pods.", image: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80" },
+      { id: 4, title: "Olympic Standard Athletic Track", category: "Sports Ground", description: "FIFA-certified turf field, synthetic 8-lane running track, and floodlit arenas.", image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80" },
+      { id: 5, title: "Chemistry & Bio-Tech Laboratory", category: "Labs & STEM", description: "Equipped with fume hoods, digital spectrophotometers, and individual workstations.", image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80" },
+      { id: 6, title: "Performing Arts & Visual Studio", category: "Creative Arts", description: "Acoustically treated auditorium, amphitheater, and ceramic pottery workshops.", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80" },
+      { id: 7, title: "Early Years Learning Lounge", category: "Smart Classrooms", description: "Montessori-guided tactile activity zones designed for foundational development.", image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80" },
+      { id: 8, title: "Indoor Heated Swimming Pool", category: "Sports Ground", description: "25-meter indoor temperature-controlled pool with certified lifeguard supervision.", image: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80" }
+    ];
+
+    const gradeOptions = [
+      "Kindergarten / Early Years",
+      "Grade 1 - Primary Wing",
+      "Grade 2 - Primary Wing",
+      "Grade 3 - Primary Wing",
+      "Grade 4 - Primary Wing",
+      "Grade 5 - Middle School",
+      "Grade 6 - Middle School",
+      "Grade 7 - Middle School",
+      "Grade 8 - Middle School",
+      "Grade 9 - High School (CBSE/IB)",
+      "Grade 10 - High School (CBSE/IB)",
+      "Grade 11 - Senior Secondary (Science / STEM)",
+      "Grade 11 - Senior Secondary (Commerce / Economics)",
+      "Grade 11 - Senior Secondary (Humanities / Arts)",
+      "Grade 12 - Senior Secondary"
+    ];
+
+    // --- 1. NAVBAR COMPONENT ---
+    function Navbar() {
+      const [isOpen, setIsOpen] = useState(false);
+      const [isScrolled, setIsScrolled] = useState(false);
+      const [activeSection, setActiveSection] = useState('home');
+
+      useEffect(() => {
+        const handleScroll = () => {
+          setIsScrolled(window.scrollY > 40);
+          const sections = ['home', 'about', 'leadership', 'faculty', 'gallery', 'admissions', 'contact'];
+          const pos = window.scrollY + 200;
+          for (const sec of sections) {
+            const el = document.getElementById(sec);
+            if (el && pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight) {
+              setActiveSection(sec);
+              break;
+            }
+          }
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const navLinks = [
+        { name: 'Home', href: '#home', id: 'home' },
+        { name: 'About', href: '#about', id: 'about' },
+        { name: 'Leadership', href: '#leadership', id: 'leadership' },
+        { name: 'Faculty', href: '#faculty', id: 'faculty' },
+        { name: 'Campus Life', href: '#gallery', id: 'gallery' },
+        { name: 'Admissions', href: '#admissions', id: 'admissions' },
+        { name: 'Contact', href: '#contact', id: 'contact' },
+      ];
+
+      const handleNav = (e, href) => {
+        e.preventDefault();
+        setIsOpen(false);
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      return (
+        <header className="sticky top-0 z-50 transition-all duration-300 w-full">
+          {/* Top Bar */}
+          <div className="bg-slate-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium border border-amber-500/30 text-[11px]">
+                  <Icon name="Sparkles" className="w-3 h-3 text-amber-400" />
+                  Admissions Open 2026-27
+                </span>
+                <span className="hidden sm:inline text-slate-500">|</span>
+                <span className="hidden sm:inline text-slate-400">CBSE & IB World Candidate</span>
+              </div>
+              <div className="flex items-center gap-4 text-[11px] sm:text-xs">
+                <a href={`tel:${schoolInfo.phone}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors">
+                  <Icon name="Phone" className="w-3 h-3 text-amber-400" />
+                  <span>{schoolInfo.phone}</span>
+                </a>
+                <span className="text-slate-600">|</span>
+                <a href={`mailto:${schoolInfo.email}`} className="flex items-center gap-1 hover:text-amber-400 transition-colors">
+                  <Icon name="Mail" className="w-3 h-3 text-amber-400" />
+                  <span>{schoolInfo.email}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Navbar */}
+          <nav className={`w-full transition-all duration-300 ${isScrolled ? 'bg-slate-900/95 backdrop-blur-md shadow-xl border-b border-slate-800 py-3.5' : 'bg-slate-900/90 backdrop-blur-sm border-b border-slate-800/80 py-4'}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between">
+                <a href="#home" onClick={(e) => handleNav(e, '#home')} className="flex items-center gap-3 group">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-amber-500 p-0.5 shadow-lg">
+                    <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                      <Icon name="GraduationCap" className="w-6 h-6 text-amber-400" />
+                    </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center gap-1.5">
+                      <span>AURA</span>
+                      <span className="text-amber-400 font-serif italic font-normal text-sm sm:text-base">HORIZON</span>
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-medium tracking-wider text-slate-400 uppercase">
+                      International Academy
+                    </span>
+                  </div>
+                </a>
+
+                {/* Desktop Links */}
+                <div className="hidden lg:flex items-center space-x-1">
+                  {navLinks.map((link) => (
+                    <a
+                      key={link.name}
+                      href={link.href}
+                      onClick={(e) => handleNav(e, link.href)}
+                      className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+                        activeSection === link.id
+                          ? 'text-amber-400 bg-slate-800 shadow-inner font-semibold'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
+                      }`}
+                    >
+                      {link.name}
+                    </a>
+                  ))}
+                </div>
+
+                {/* Desktop CTA */}
+                <div className="hidden lg:flex items-center gap-3">
+                  <a
+                    href="#admissions"
+                    onClick={(e) => handleNav(e, '#admissions')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-md transition-all hover:scale-105"
+                  >
+                    <span>Apply Online</span>
+                    <Icon name="ChevronRight" className="w-4 h-4 text-slate-950" />
+                  </a>
+                </div>
+
+                {/* Hamburger */}
+                <div className="flex lg:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800"
+                    aria-label="Toggle menu"
+                  >
+                    <Icon name={isOpen ? "X" : "Menu"} className="w-6 h-6" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Drawer */}
+            {isOpen && (
+              <div className="lg:hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-6 space-y-2">
+                {navLinks.map((link) => (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    onClick={(e) => handleNav(e, link.href)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium ${
+                      activeSection === link.id
+                        ? 'bg-amber-400/10 text-amber-400 border border-amber-400/20'
+                        : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                    }`}
+                  >
+                    <span>{link.name}</span>
+                    <Icon name="ChevronRight" className="w-4 h-4 text-slate-500" />
+                  </a>
+                ))}
+                <div className="pt-3">
+                  <a
+                    href="#admissions"
+                    onClick={(e) => handleNav(e, '#admissions')}
+                    className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-center"
+                  >
+                    <span>Start Admission Form</span>
+                    <Icon name="ChevronRight" className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            )}
+          </nav>
+        </header>
+      );
+    }
+
+    // --- 2. HERO SECTION COMPONENT ---
+    function HeroSection() {
+      const handleScrollTo = (e, id) => {
+        e.preventDefault();
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      return (
+        <section id="home" className="relative bg-slate-950 text-white pt-8 pb-20 lg:pt-14 lg:pb-28 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              
+              {/* Left Text */}
+              <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 border border-slate-800 shadow">
+                  <span className="flex h-2.5 w-2.5 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    {schoolInfo.affiliation}
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.12]">
+                    Inspiring Intellect. <br className="hidden sm:inline" />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-200">
+                      Shaping Tomorrow's
+                    </span> <br />
+                    Global Leaders.
+                  </h1>
+                  <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+                    Welcome to <span className="font-semibold text-white">{schoolInfo.name}</span>. 
+                    We combine academic excellence, next-gen AI/STEM labs, Olympic athletic facilities, 
+                    and compassionate values to nurture visionary thinkers.
+                  </p>
+                </div>
+
+                {/* Badges */}
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-sm text-slate-300">
+                  <div className="flex items-center gap-2 bg-slate-900/80 px-3.5 py-1.5 rounded-lg border border-slate-800">
+                    <Icon name="CheckCircle2" className="w-4 h-4 text-emerald-400" />
+                    <span>100% University Acceptance</span>
+                  </div>
+                  <div className="flex items-center gap-2 bg-slate-900/80 px-3.5 py-1.5 rounded-lg border border-slate-800">
+                    <Icon name="CheckCircle2" className="w-4 h-4 text-emerald-400" />
+                    <span>1:15 Faculty-Student Ratio</span>
+                  </div>
+                </div>
+
+                {/* CTA Buttons */}
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                  <a
+                    href="#admissions"
+                    onClick={(e) => handleScrollTo(e, 'admissions')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-xl shadow-amber-500/20 hover:scale-105 transition-all"
+                  >
+                    <span>Apply for Admission</span>
+                    <Icon name="ArrowRight" className="w-5 h-5 text-slate-950" />
+                  </a>
+
+                  <a
+                    href="#gallery"
+                    onClick={(e) => handleScrollTo(e, 'gallery')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl text-base font-semibold text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 transition-all"
+                  >
+                    <span>Explore Campus Life</span>
+                    <Icon name="Globe" className="w-4 h-4 text-amber-400" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Right Hero Image Card */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative rounded-3xl p-2 bg-gradient-to-b from-slate-700 via-slate-800 to-amber-500/30 shadow-2xl">
+                  <div className="relative rounded-2xl overflow-hidden aspect-[4/4.5] bg-slate-900">
+                    <img
+                      src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80"
+                      alt="Students collaborating"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                    
+                    <div className="absolute top-4 right-4 bg-slate-950/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700 shadow-xl flex items-center gap-2">
+                      <Icon name="Award" className="w-5 h-5 text-amber-400" />
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-slate-400">Ranked #1</div>
+                        <div className="text-xs font-bold text-white">Excellence in STEM 2025</div>
+                      </div>
+                    </div>
+
+                    <div className="absolute bottom-4 left-4 right-4 bg-slate-900/90 backdrop-blur-md p-4 rounded-xl border border-slate-700 flex items-center justify-between">
+                      <div>
+                        <p className="text-xs font-semibold text-amber-400">Academic Year 2026-2027</p>
+                        <h4 className="text-sm font-bold text-white">Applications Open</h4>
+                      </div>
+                      <a
+                        href="#admissions"
+                        onClick={(e) => handleScrollTo(e, 'admissions')}
+                        className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all"
+                      >
+                        Enroll Now
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Stats Bar */}
+            <div className="mt-16 pt-12 border-t border-slate-800">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {schoolInfo.stats.map((stat, idx) => (
+                  <div key={idx} className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl text-center hover:border-slate-700 transition-all">
+                    <div className="w-10 h-10 mx-auto mb-2 rounded-xl bg-slate-800 flex items-center justify-center text-amber-400">
+                      <Icon name={stat.icon} className="w-5 h-5" />
+                    </div>
+                    <div className="text-2xl font-extrabold text-white">{stat.value}</div>
+                    <div className="text-xs text-slate-400 font-medium mt-1">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Core Values Section Anchor */}
+            <div id="about" className="mt-20 pt-16 border-t border-slate-800">
+              <div className="text-center max-w-3xl mx-auto mb-12">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
+                  Our Foundational Pillars
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-3">
+                  Four Core Values Guiding Every Scholar
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {schoolInfo.coreValues.map((val, idx) => (
+                  <div key={idx} className="bg-slate-900 border border-slate-800 hover:border-amber-500/40 p-6 rounded-2xl transition-all group">
+                    <div className="w-12 h-12 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center mb-4 text-amber-400 group-hover:bg-amber-400 group-hover:text-slate-950 transition-colors">
+                      <Icon name={val.icon} className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-lg font-bold text-white group-hover:text-amber-300 transition-colors">{val.title}</h3>
+                    <p className="text-sm text-slate-400 mt-2 leading-relaxed">{val.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </section>
+      );
+    }
+
+    // --- 3. LEADERSHIP COMPONENT ---
+    function Leadership() {
+      const [selectedLeader, setSelectedLeader] = useState(null);
+
+      return (
+        <section id="leadership" className="py-20 bg-slate-900 text-white relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <Icon name="Sparkles" className="w-3.5 h-3.5 text-amber-400" />
+                Visionary Governance
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+                Institutional Leadership & Mentorship
+              </h2>
+              <p className="text-slate-300 text-base">
+                Our governing body brings decades of educational excellence and global research to Aura Horizon Academy.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {leadershipData.map((leader) => (
+                <div key={leader.id} className="bg-slate-950 rounded-3xl border border-slate-800 overflow-hidden flex flex-col hover:border-amber-500/40 transition-all hover:shadow-xl group">
+                  <div className="relative aspect-[4/3.8] overflow-hidden bg-slate-900">
+                    <img src={leader.image} alt={leader.name} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
+                    <span className="absolute bottom-3 left-3 px-3 py-1 bg-amber-400 text-slate-950 font-bold text-xs rounded-lg">
+                      {leader.role.split('&')[0]}
+                    </span>
+                  </div>
+
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">{leader.name}</h3>
+                      <p className="text-amber-400 text-xs font-semibold mt-0.5">{leader.role}</p>
+
+                      <div className="mt-3 space-y-1.5 text-xs text-slate-300">
+                        <div className="flex items-start gap-2">
+                          <Icon name="Award" className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                          <span>{leader.qualifications}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <Icon name="BookOpen" className="w-4 h-4 text-blue-400 shrink-0" />
+                          <span>{leader.experience}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 p-3.5 rounded-xl bg-slate-900 border border-slate-800 relative">
+                        <Icon name="Quote" className="w-4 h-4 text-amber-400/40 absolute top-2 right-2" />
+                        <p className="text-xs text-slate-300 italic line-clamp-3 leading-relaxed">"{leader.quote}"</p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+                      <a href={`mailto:${leader.email}`} className="text-xs text-slate-400 hover:text-amber-300 flex items-center gap-1.5">
+                        <Icon name="Mail" className="w-3.5 h-3.5" />
+                        <span>Email Office</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLeader(leader)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold transition-all"
+                      >
+                        Read Message
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Leader Message Modal */}
+            {selectedLeader && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+                <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLeader(null)}
+                    className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800"
+                  >
+                    <Icon name="X" className="w-6 h-6" />
+                  </button>
+
+                  <div className="flex flex-col sm:flex-row gap-6 items-start">
+                    <img src={selectedLeader.image} alt={selectedLeader.name} className="w-24 h-24 rounded-2xl object-cover border-2 border-amber-400 shrink-0" />
+                    <div>
+                      <span className="px-2.5 py-0.5 rounded bg-amber-400/10 text-amber-300 text-xs font-bold uppercase">{selectedLeader.role}</span>
+                      <h3 className="text-2xl font-bold text-white mt-1">{selectedLeader.name}</h3>
+                      <p className="text-xs text-slate-300 mt-1">{selectedLeader.qualifications}</p>
+                      <p className="text-xs text-slate-400">{selectedLeader.experience}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 space-y-4 text-slate-300 text-sm leading-relaxed">
+                    <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                      <p className="text-sm text-slate-200 italic">"{selectedLeader.quote}"</p>
+                    </div>
+                    <p>{selectedLeader.bio}</p>
+                    <p>"At Aura Horizon, we prepare students not only for university admissions, but for lives of purpose, intellectual vitality, and moral conviction."</p>
+                    <div className="pt-4 border-t border-slate-800 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLeader(null)}
+                        className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs"
+                      >
+                        Close Message
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </section>
+      );
+    }
+
+    // --- 4. TEACHER STAFF COMPONENT ---
+    function TeacherStaff() {
+      const [selectedDept, setSelectedDept] = useState('All');
+      const [searchQuery, setSearchQuery] = useState('');
+      const departments = ['All', 'STEM', 'Humanities', 'Arts & Culture', 'Sports'];
+
+      const filteredTeachers = useMemo(() => {
+        return teachersData.filter((t) => {
+          const matchDept = selectedDept === 'All' || t.department === selectedDept;
+          const matchSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              t.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              t.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+          return matchDept && matchSearch;
+        });
+      }, [selectedDept, searchQuery]);
+
+      return (
+        <section id="faculty" className="py-20 bg-slate-950 text-white relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
+                <Icon name="GraduationCap" className="w-4 h-4 text-blue-400" />
+                Distinguished Faculty
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+                Meet Our Expert Educators & Mentors
+              </h2>
+              <p className="text-slate-400 text-base">
+                Our 135+ international teachers hold advanced degrees, fostering curiosity, critical thinking, and empathy.
+              </p>
+            </div>
+
+            {/* Filter Bar */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 bg-slate-900/80 p-4 rounded-2xl border border-slate-800">
+              <div className="flex flex-wrap items-center gap-2">
+                {departments.map((dept) => (
+                  <button
+                    key={dept}
+                    type="button"
+                    onClick={() => setSelectedDept(dept)}
+                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                      selectedDept === dept
+                        ? 'bg-amber-400 text-slate-950 font-bold shadow'
+                        : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
+                    }`}
+                  >
+                    {dept}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full md:w-72">
+                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Icon name="Search" className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search faculty or subject..."
+                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+            </div>
+
+            {/* Teachers Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filteredTeachers.map((t) => (
+                <div key={t.id} className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col hover:border-amber-500/40 transition-all hover:shadow-xl group">
+                  <div className="relative aspect-square bg-slate-950 overflow-hidden">
+                    <img src={t.image} alt={t.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-[11px] font-bold text-amber-300 border border-slate-700">
+                      {t.department}
+                    </span>
+                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 text-slate-300 text-[11px] border border-slate-800">
+                      <Icon name="Clock" className="w-3 h-3 text-amber-400" />
+                      <span>{t.experience}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">{t.name}</h3>
+                      <p className="text-xs font-semibold text-amber-400 mt-0.5">{t.subject}</p>
+                      <p className="text-xs text-slate-400 mt-2 line-clamp-2">{t.qualification}</p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                      {t.tags.map((tag, idx) => (
+                        <span key={idx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">
+                          <Icon name="Tag" className="w-2.5 h-2.5 text-amber-400" />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // --- 5. CAMPUS GALLERY COMPONENT ---
+    function CampusGallery() {
+      const [activeCategory, setActiveCategory] = useState('All');
+      const [lightboxIdx, setLightboxIdx] = useState(null);
+
+      const filteredImages = activeCategory === 'All'
+        ? galleryData
+        : galleryData.filter(item => item.category === activeCategory);
+
+      return (
+        <section id="gallery" className="py-20 bg-slate-900 text-white relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <Icon name="Camera" className="w-3.5 h-3.5 text-amber-400" />
+                Vibrant Campus Life
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+                Explore Our World-Class Infrastructure
+              </h2>
+              <p className="text-slate-300 text-base">
+                Discover our 25-acre academic haven featuring smart suites, Olympic athletics, and inspiring creative spaces.
+              </p>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+              {galleryCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                    activeCategory === cat
+                      ? 'bg-amber-400 text-slate-950 font-bold shadow-md scale-105'
+                      : 'bg-slate-950 border border-slate-800 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filteredImages.map((item, idx) => (
+                <div
+                  key={item.id}
+                  onClick={() => setLightboxIdx(idx)}
+                  className="group relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-amber-500/50 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-slate-900">
+                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-80 group-hover:opacity-95" />
+                  
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/90 text-[10px] font-bold text-amber-400 border border-slate-700 uppercase">
+                    {item.category}
+                  </span>
+
+                  <div className="absolute bottom-0 inset-x-0 p-4 text-left">
+                    <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-amber-300">{item.title}</h3>
+                    <p className="text-xs text-slate-300 mt-1 line-clamp-2">{item.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Lightbox */}
+            {lightboxIdx !== null && filteredImages[lightboxIdx] && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(null)}
+                  className="absolute top-6 right-6 p-2 rounded-full bg-slate-800 text-white hover:bg-slate-700 z-10"
+                >
+                  <Icon name="X" className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((lightboxIdx - 1 + filteredImages.length) % filteredImages.length)}
+                  className="absolute left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 z-10"
+                >
+                  <Icon name="ChevronLeft" className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((lightboxIdx + 1) % filteredImages.length)}
+                  className="absolute right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-800 text-white hover:bg-amber-400 hover:text-slate-950 z-10"
+                >
+                  <Icon name="ChevronRight" className="w-6 h-6" />
+                </button>
+
+                <div className="max-w-4xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-slate-700 shadow-2xl">
+                  <div className="aspect-[16/10] bg-black">
+                    <img src={filteredImages[lightboxIdx].image} alt={filteredImages[lightboxIdx].title} className="w-full h-full object-contain" />
+                  </div>
+                  <div className="p-6 bg-slate-950 border-t border-slate-800 flex justify-between items-center">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-amber-400/10 text-amber-300 text-xs font-bold uppercase">{filteredImages[lightboxIdx].category}</span>
+                      <h3 className="text-lg font-bold text-white mt-1">{filteredImages[lightboxIdx].title}</h3>
+                      <p className="text-xs text-slate-400">{filteredImages[lightboxIdx].description}</p>
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">{lightboxIdx + 1} / {filteredImages.length}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </section>
+      );
+    }
+
+    // --- 6. ADMISSION FORM & MODAL COMPONENT ---
+    function AdmissionSection() {
+      const initialForm = {
+        studentName: '',
+        dob: '',
+        gender: '',
+        grade: '',
+        guardianName: '',
+        phone: '',
+        email: '',
+        address: '',
+        interests: 'STEM & Robotics'
+      };
+
+      const [form, setForm] = useState(initialForm);
+      const [errors, setErrors] = useState({});
+      const [touched, setTouched] = useState({});
+      const [isSubmitting, setIsSubmitting] = useState(false);
+      const [submittedData, setSubmittedData] = useState(null);
+      const [showModal, setShowModal] = useState(false);
+
+      const validateField = (name, val) => {
+        let err = '';
+        if (name === 'studentName') {
+          if (!val.trim()) err = 'Student full name is required.';
+          else if (val.trim().length < 3) err = 'Name must be at least 3 characters.';
+        } else if (name === 'dob') {
+          if (!val) err = 'Date of birth is required.';
+        } else if (name === 'gender') {
+          if (!val) err = 'Please select a gender.';
+        } else if (name === 'grade') {
+          if (!val) err = 'Please select target grade.';
+        } else if (name === 'guardianName') {
+          if (!val.trim()) err = 'Guardian name is required.';
+          else if (val.trim().length < 3) err = 'Name must be at least 3 characters.';
+        } else if (name === 'phone') {
+          if (!val.trim()) err = '10-digit mobile number is required.';
+          else if (!/^[6-9]\d{9}$/.test(val.trim())) err = 'Enter valid 10-digit mobile (starts with 6-9).';
+        } else if (name === 'email') {
+          if (!val.trim()) err = 'Email address is required.';
+          else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(val.trim())) err = 'Valid email is required.';
+        } else if (name === 'address') {
+          if (!val.trim()) err = 'Residential address is required.';
+          else if (val.trim().length < 10) err = 'Please provide full residential address.';
+        }
+        return err;
+      };
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        const val = name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value;
+        setForm(prev => ({ ...prev, [name]: val }));
+        if (touched[name]) {
+          setErrors(prev => ({ ...prev, [name]: validateField(name, val) }));
+        }
+      };
+
+      const handleBlur = (e) => {
+        const { name, value } = e.target;
+        setTouched(prev => ({ ...prev, [name]: true }));
+        setErrors(prev => ({ ...prev, [name]: validateField(name, value) }));
+      };
+
+      const handleReset = () => {
+        setForm(initialForm);
+        setErrors({});
+        setTouched({});
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const newErrors = {};
+        Object.keys(form).forEach(f => {
+          if (f !== 'interests') {
+            const err = validateField(f, form[f]);
+            if (err) newErrors[f] = err;
+          }
+        });
+
+        const allTouched = Object.keys(form).reduce((acc, k) => ({ ...acc, [k]: true }), {});
+        setTouched(allTouched);
+        setErrors(newErrors);
+
+        if (Object.keys(newErrors).length > 0) return;
+
+        setIsSubmitting(true);
+        setTimeout(() => {
+          const res = {
+            ...form,
+            applicationId: `AIA-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+            submittedAt: new Date().toLocaleString()
+          };
+          setSubmittedData(res);
+          setIsSubmitting(false);
+          setShowModal(true);
+        }, 600);
+      };
+
+      return (
+        <section id="admissions" className="py-20 bg-slate-950 text-white relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <Icon name="FileText" className="w-3.5 h-3.5 text-amber-400" />
+                Admissions Open (2026 - 2027)
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+                Online Student Admission Portal
+              </h2>
+              <p className="text-slate-300 text-base">
+                Begin your child's journey of discovery and excellence. Complete the official registration form below.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              
+              {/* Guidelines */}
+              <div className="lg:col-span-4 space-y-6">
+                <div className="bg-slate-900 rounded-3xl p-6 border border-slate-800 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center">
+                      <Icon name="Sparkles" className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-white">3-Step Enrollment</h3>
+                      <p className="text-xs text-slate-400">Streamlined process</p>
+                    </div>
+                  </div>
+                  <ol className="space-y-3 text-xs text-slate-300">
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold flex items-center justify-center shrink-0">1</span>
+                      <span><strong>Submit Application:</strong> Fill in accurate student and parent details.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-slate-800 text-amber-300 font-bold flex items-center justify-center shrink-0">2</span>
+                      <span><strong>Counselor Assessment:</strong> Orientation & campus discovery session.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-slate-800 text-amber-300 font-bold flex items-center justify-center shrink-0">3</span>
+                      <span><strong>Seat Confirmation:</strong> Document verification & welcome kit.</span>
+                    </li>
+                  </ol>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-blue-950/40 border border-blue-800/40 text-xs text-blue-200">
+                  <p className="font-bold text-white">Admissions Helpline</p>
+                  <p className="mt-1 text-slate-300">Call: <span className="font-bold text-amber-300">{schoolInfo.phone}</span> (Mon-Sat, 8am-4:30pm)</p>
+                </div>
+              </div>
+
+              {/* Form */}
+              <div className="lg:col-span-8 bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-800 shadow-2xl">
+                <form onSubmit={handleSubmit} noValidate className="space-y-8">
+                  
+                  {/* Student Details */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+                      <Icon name="GraduationCap" className="w-5 h-5 text-amber-400" />
+                      <h3 className="text-lg font-bold text-white">1. Student Details</h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Student Full Name *</label>
+                        <input
+                          type="text"
+                          name="studentName"
+                          value={form.studentName}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          placeholder="e.g. Aryan Sharma"
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white placeholder-slate-500 focus:outline-none ${
+                            touched.studentName && errors.studentName ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        />
+                        {touched.studentName && errors.studentName && <p className="text-xs text-rose-400 mt-1">{errors.studentName}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Date of Birth *</label>
+                        <input
+                          type="date"
+                          name="dob"
+                          value={form.dob}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white focus:outline-none ${
+                            touched.dob && errors.dob ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        />
+                        {touched.dob && errors.dob && <p className="text-xs text-rose-400 mt-1">{errors.dob}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Gender *</label>
+                        <select
+                          name="gender"
+                          value={form.gender}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white focus:outline-none ${
+                            touched.gender && errors.gender ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        >
+                          <option value="">-- Select Gender --</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                        {touched.gender && errors.gender && <p className="text-xs text-rose-400 mt-1">{errors.gender}</p>}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Target Grade / Class *</label>
+                        <select
+                          name="grade"
+                          value={form.grade}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white focus:outline-none ${
+                            touched.grade && errors.grade ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        >
+                          <option value="">-- Select Grade --</option>
+                          {gradeOptions.map((g, i) => <option key={i} value={g}>{g}</option>)}
+                        </select>
+                        {touched.grade && errors.grade && <p className="text-xs text-rose-400 mt-1">{errors.grade}</p>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Guardian Details */}
+                  <div className="space-y-4 pt-4 border-t border-slate-800">
+                    <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+                      <Icon name="User" className="w-5 h-5 text-amber-400" />
+                      <h3 className="text-lg font-bold text-white">2. Guardian Details & Communication</h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Guardian Full Name *</label>
+                        <input
+                          type="text"
+                          name="guardianName"
+                          value={form.guardianName}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          placeholder="e.g. Rajesh Sharma"
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white placeholder-slate-500 focus:outline-none ${
+                            touched.guardianName && errors.guardianName ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        />
+                        {touched.guardianName && errors.guardianName && <p className="text-xs text-rose-400 mt-1">{errors.guardianName}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">10-Digit Mobile Number *</label>
+                        <div className="relative">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold border-r border-slate-700 pr-2">+91</span>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value={form.phone}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            placeholder="9876543210"
+                            maxLength="10"
+                            className={`w-full pl-16 pr-4 py-3 rounded-xl bg-slate-950 border text-sm text-white placeholder-slate-500 focus:outline-none ${
+                              touched.phone && errors.phone ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                            }`}
+                          />
+                        </div>
+                        {touched.phone && errors.phone && <p className="text-xs text-rose-400 mt-1">{errors.phone}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Email Address *</label>
+                        <input
+                          type="email"
+                          name="email"
+                          value={form.email}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          placeholder="guardian@example.com"
+                          className={`w-full px-4 py-3 rounded-xl bg-slate-950 border text-sm text-white placeholder-slate-500 focus:outline-none ${
+                            touched.email && errors.email ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        />
+                        {touched.email && errors.email && <p className="text-xs text-rose-400 mt-1">{errors.email}</p>}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5">Residential Address *</label>
+                        <textarea
+                          name="address"
+                          rows="3"
+                          value={form.address}
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          placeholder="House/Apartment, Street, Area, City & PIN code"
+                          className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border text-sm text-white placeholder-slate-500 focus:outline-none ${
+                            touched.address && errors.address ? 'border-rose-500' : 'border-slate-700 focus:ring-2 focus:ring-amber-400'
+                          }`}
+                        />
+                        {touched.address && errors.address && <p className="text-xs text-rose-400 mt-1">{errors.address}</p>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Buttons */}
+                  <div className="pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all"
+                    >
+                      <Icon name="RotateCcw" className="w-4 h-4" />
+                      <span>Reset Form</span>
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm shadow-xl hover:scale-105 transition-all disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <span>Processing Application...</span>
+                      ) : (
+                        <>
+                          <Icon name="Send" className="w-4 h-4" />
+                          <span>Submit Admission Application</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Success Modal */}
+          {showModal && submittedData && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in">
+              <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white print-hidden"
+                >
+                  <Icon name="X" className="w-6 h-6" />
+                </button>
+
+                <div className="text-center pb-6 border-b border-slate-800">
+                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                    <Icon name="CheckCircle2" className="w-9 h-9" />
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-amber-400/10 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                    Application Logged
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">Registration Confirmed!</h2>
+                  <p className="text-sm text-slate-300 mt-1">Thank you for choosing {schoolInfo.name}.</p>
+                  <div className="mt-4 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 inline-block">
+                    <span className="text-xs text-slate-400">Application Tracking ID: </span>
+                    <span className="text-sm font-mono font-bold text-amber-400">{submittedData.applicationId}</span>
+                  </div>
+                </div>
+
+                <div className="py-6 space-y-4 text-sm">
+                  <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Student Information</h4>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div><span className="text-slate-400">Name:</span> <strong className="text-white block">{submittedData.studentName}</strong></div>
+                      <div><span className="text-slate-400">Grade:</span> <strong className="text-amber-300 block">{submittedData.grade}</strong></div>
+                      <div><span className="text-slate-400">DOB:</span> <strong className="text-white block">{submittedData.dob}</strong></div>
+                      <div><span className="text-slate-400">Gender:</span> <strong className="text-white block">{submittedData.gender}</strong></div>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Guardian Contact</h4>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div><span className="text-slate-400">Guardian:</span> <strong className="text-white block">{submittedData.guardianName}</strong></div>
+                      <div><span className="text-slate-400">Phone:</span> <strong className="text-white block">+91 {submittedData.phone}</strong></div>
+                      <div className="col-span-2"><span className="text-slate-400">Email:</span> <strong className="text-white block">{submittedData.email}</strong></div>
+                      <div className="col-span-2"><span className="text-slate-400">Address:</span> <strong className="text-white block">{submittedData.address}</strong></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-800 flex justify-between items-center print-hidden">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold"
+                  >
+                    <Icon name="Printer" className="w-4 h-4 text-amber-400" />
+                    <span>Print Slip</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { handleReset(); setShowModal(false); }}
+                    className="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs"
+                  >
+                    Done & Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </section>
+      );
+    }
+
+    // --- 7. FOOTER COMPONENT ---
+    function Footer() {
+      const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+      const handleNav = (e, href) => {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      return (
+        <footer id="contact" className="bg-slate-950 text-slate-300 border-t border-slate-800 pt-16 pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-12 border-b border-slate-800">
+              
+              <div className="lg:col-span-4 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-amber-500 p-0.5">
+                    <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                      <Icon name="GraduationCap" className="w-5 h-5 text-amber-400" />
+                    </div>
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-lg text-white">AURA <span className="text-amber-400 font-serif italic">HORIZON</span></span>
+                    <p className="text-[10px] uppercase tracking-wider text-slate-400">International Academy</p>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-400">
+                  Established in {schoolInfo.established}, {schoolInfo.name} is dedicated to academic excellence, leadership, and holistic development.
+                </p>
+              </div>
+
+              <div className="lg:col-span-3 space-y-3">
+                <h4 className="text-sm font-bold text-white uppercase tracking-wider">Quick Navigation</h4>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
+                  {['#home', '#about', '#leadership', '#faculty', '#gallery', '#admissions'].map((href, idx) => (
+                    <li key={idx}>
+                      <a href={href} onClick={(e) => handleNav(e, href)} className="hover:text-amber-400 transition-colors">
+                        › {href.replace('#', '').toUpperCase()}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="lg:col-span-5 space-y-3">
+                <h4 className="text-sm font-bold text-white uppercase tracking-wider">Contact & Location</h4>
+                <p className="text-xs sm:text-sm text-slate-400">{schoolInfo.address}</p>
+                <p className="text-xs sm:text-sm text-slate-400">Phone: {schoolInfo.phone} | Email: {schoolInfo.email}</p>
+                <p className="text-xs text-slate-500">Hours: {schoolInfo.officeHours}</p>
+              </div>
+            </div>
+
+            <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+              <p>© {new Date().getFullYear()} {schoolInfo.name}. All Rights Reserved.</p>
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-amber-400"
+              >
+                <span>Back to Top</span>
+                <Icon name="ArrowUp" className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    // --- MAIN APP CONTAINER ---
+    function App() {
+      const [scrollProgress, setScrollProgress] = useState(0);
+
+      useEffect(() => {
+        const handleScroll = () => {
+          const totalScroll = document.documentElement.scrollTop;
+          const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          if (windowHeight > 0) setScrollProgress((totalScroll / windowHeight) * 100);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased relative">
+          <div 
+            className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 to-amber-500 z-50"
+            style={{ width: `${scrollProgress}%` }}
+          />
+          <Navbar />
+          <main>
+            <HeroSection />
+            <Leadership />
+            <TeacherStaff />
+            <CampusGallery />
+            <AdmissionSection />
+          </main>
+          <Footer />
+
+          {/* Floating Action Button */}
+          <div className="fixed bottom-6 right-6 z-40 print-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('admissions');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold text-xs shadow-2xl hover:scale-105 transition-all border border-amber-300"
+            >
+              <Icon name="Sparkles" className="w-4 h-4" />
+              <span>Apply for 2026-27</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
